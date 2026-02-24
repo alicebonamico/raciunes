@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Fortune Bark Pup</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg-start: #ffeef5;
+      --bg-end: #e3f6ff;
+      --accent: #ff9fb5;
+      --accent-dark: #ff6d8e;
+      --bubble-bg: #ffffff;
+      --bubble-border: #ffc8d8;
+      --text-main: #3b3b55;
+      --hint-bg: #ffefc4;
+      --hint-text: #7b4b00;
+      --shadow-soft: 0 18px 40px rgba(0, 0, 0, 0.12);
+      --transition-fast: 180ms ease-out;
+      --transition-med: 260ms ease-out;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(255, 255, 255, 0.65), transparent 60%),
+        radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.7), transparent 55%),
+        radial-gradient(circle at 0% 100%, rgba(255, 255, 255, 0.7), transparent 55%),
+        linear-gradient(145deg, var(--bg-start), var(--bg-end));
+      background-attachment: fixed;
+      padding: 16px;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dog-card {
+      position: relative;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 28px;
+      box-shadow: var(--shadow-soft);
+      padding: 32px 20px 28px;
+      text-align: center;
+      overflow: visible;
+    }
+
+    @media (min-width: 600px) {
+      .dog-card {
+        padding: 40px 30px 32px;
+      }
+    }
+
+    .title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      opacity: 0.75;
+      margin-bottom: 18px;
+    }
+
+    .dog-wrap {
+      position: relative;
+      display: inline-block;
+      margin-top: 6px;
+    }
+
+    .dog-button {
+      border: none;
+      background: radial-gradient(circle at 30% 0%, #ffffff, #ffe3ec);
+      border-radius: 999px;
+      padding: 22px 26px 18px;
+      cursor: pointer;
+      outline: none;
+      position: relative;
+      -webkit-tap-highlight-color: transparent;
+      transition:
+        transform var(--transition-med),
+        box-shadow var(--transition-med),
+        background var(--transition-med);
+    }
+
+    .dog-button:hover {
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+    }
+
+    .dog-button:active {
+      transform: translateY(1px) scale(0.97);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.16);
+      background: radial-gradient(circle at 30% 0%, #fffdf7, #ffd7e6);
+    }
+
+    .dog-image {
+      display: block;
+      width: min(320px, 70vw);
+      height: auto;
+      pointer-events: none;
+      user-select: none;
+      animation: float 4s ease-in-out infinite;
+      transform-origin: 50% 100%;
+      transition: opacity 200ms ease-out, transform 220ms ease-out;
+    }
+
+    .dog-image.swap {
+      animation: none;
+      opacity: 0;
+      transform: scale(0.9);
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-10px); }
+    }
+
+    .dog-button:active .dog-image {
+      transform: translateY(4px) scale(0.98);
+    }
+
+    /* Speech bubble sits ABOVE the button */
+    .speech-bubble {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%) translateY(6px) scale(0.96);
+      width: min(320px, 82vw); 
+      margin-inline: auto;
+      background: var(--bubble-bg);
+      border-radius: 18px;
+      padding: 12px 14px 13px;
+      border: 2px solid var(--bubble-border);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.12);
+      opacity: 1;
+      pointer-events: none;
+      transition:
+        opacity var(--transition-med),
+        transform var(--transition-med);
+      will-change: transform, opacity;
+      z-index: 9;
+    }
+
+    /* .speech-bubble.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+      pointer-events: auto;
+    } */
+
+    .speech-text {
+      font-size: 0.92rem;
+      line-height: 1.4;
+      font-weight: 500;
+    }
+
+    .speech-tail {
+      position: absolute;
+      left: 50%;
+      bottom: -11px;
+      width: 18px;
+      height: 18px;
+      transform: translateX(-50%) rotate(45deg);
+      background: var(--bubble-bg);
+      border-right: 2px solid var(--bubble-border);
+      border-bottom: 2px solid var(--bubble-border);
+      box-shadow: 6px 6px 18px rgba(0, 0, 0, 0.1);
+    }
+
+    .click-hint {
+      position: absolute;
+      bottom: 20px;
+      right: 28px;
+      background: var(--hint-bg);
+      color: var(--hint-text);
+      padding: 4px 10px 5px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      opacity: 1;
+      transition:
+        opacity var(--transition-med),
+        transform var(--transition-med);
+      animation: hintPulse 1.6s ease-in-out infinite;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    @keyframes hintPulse {
+      0%, 100% { transform: translate(20%, -50%) scale(1); }
+      50%       { transform: translate(20%, -55%) scale(1.06); }
+    }
+
+    .click-hint::before {
+      content: "⬆";
+      font-size: 0.78rem;
+    }
+
+    .click-hint.hidden {
+      opacity: 0;
+      transform: translate(20%, -40%) scale(0.92);
+      animation: none;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      font-size: 0.78rem;
+      opacity: 0.7;
+    }
+
+    .footer-note span {
+      font-weight: 600;
+      color: var(--accent-dark);
+    }
+
+    @media (max-width: 400px) {
+      .speech-bubble {
+        font-size: 0.86rem;
+      }
+      .title {
+        font-size: 1.3rem;
+      }
+      .dog-card {
+        padding-inline: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="dog-card">
+      <div class="title">Biscotto di Raciunes</div>
+      <div class="subtitle">Clicca sulla cucciola per sapere come<br>andrà la tua giornata oggi 🐾</div>
+
+      <div class="dog-wrap">
+        <div class="speech-bubble" id="speechBubble">
+          <div class="speech-text" id="speechText">
+            Buongiorno cucciola!
+          </div>
+          <div class="speech-tail"></div>
+        </div>
+
+        <button
+          class="dog-button"
+          id="dogButton"
+          type="button"
+          aria-label="Click the dog to hear a bark and get a doggy fortune"
+        >
+          <img
+            id="dogImage"
+            class="dog-image"
+            src="images/1.png"
+            alt="Cute cartoon dog"
+          />
+        </button>
+
+        <div class="click-hint" id="clickHint">Tap me!</div>
+      </div>
+
+      <div class="footer-note">
+        Nessuna Raciucca è stata maltrattata, <span>al massimo il contrario!</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    "use strict";
+
+    (function () {
+      const dogButton   = document.getElementById("dogButton");
+      const dogImage    = document.getElementById("dogImage");
+      const speechBubble = document.getElementById("speechBubble");
+      const speechText  = document.getElementById("speechText");
+      const clickHint   = document.getElementById("clickHint");
+
+      // ── Images ──────────────────────────────────────────────────────────────
+      // 8 images that cycle randomly (no two in a row)
+      const IMAGES = [
+        "images/1.png",
+        "images/2.png",
+        "images/3.png",
+        "images/4.png",
+        "images/5.png",
+        "images/6.png",
+        "images/7.png",
+        "images/8.png"
+      ];
+      let lastImageIndex = 0; // starts on image 1
+
+      // ── Fortunes ────────────────────────────────────────────────────────────
+      const fortunes = [
+        "Oggi nonostante la nebbia sarà una giornata piena di sole perché zia Alice ti ama.",
+        "A volte per sentirsi felici basta un avocado toast e i bacini della tua ragazza.",
+        "Mammiiiiina oggi qualcuno a te vicino ha bisogno di coccole. Fagliele.",
+        "Qualcuno ti guarda e pensa: 'wow, che bene che le sta il grigio!",
+        "I pianeti sono allineati. Così come te e la tua ragazza.",
+        "Presto riceverai un messaggio importante. Probabilmente da qualcuno con i dilatatori alle orecchie.",
+        "Oggi l'universo ti ricorda: non mangiare aglio/cipolla che tra poco vedi zia Alice.",
+        // "Ricordati: se non dici cose belle alla tua ragazza le",
+      ];
+      let lastFortuneIndex = -1;
+
+      // ── Audio ────────────────────────────────────────────────────────────────
+      let audioCtx = null;
+
+      function ensureAudioContext() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(function () {});
+        return audioCtx;
+      }
+
+      function playBark() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const dur = 0.18;
+
+        const osc1 = ctx.createOscillator();
+        const gain1 = ctx.createGain();
+        osc1.type = "square";
+        osc1.frequency.setValueAtTime(260, now);
+        osc1.frequency.exponentialRampToValueAtTime(140, now + dur);
+        gain1.gain.setValueAtTime(0.0001, now);
+        gain1.gain.exponentialRampToValueAtTime(0.55, now + 0.02);
+        gain1.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc1.connect(gain1).connect(ctx.destination);
+        osc1.start(now);
+        osc1.stop(now + dur + 0.02);
+
+        const osc2 = ctx.createOscillator();
+        const gain2 = ctx.createGain();
+        const off = 0.19;
+        osc2.type = "square";
+        osc2.frequency.setValueAtTime(190, now + off);
+        osc2.frequency.exponentialRampToValueAtTime(120, now + off + dur);
+        gain2.gain.setValueAtTime(0.0001, now + off);
+        gain2.gain.exponentialRampToValueAtTime(0.4, now + off + 0.02);
+        gain2.gain.exponentialRampToValueAtTime(0.0001, now + off + dur);
+        osc2.connect(gain2).connect(ctx.destination);
+        osc2.start(now + off);
+        osc2.stop(now + off + dur + 0.02);
+      }
+
+      // ── Helpers ──────────────────────────────────────────────────────────────
+      function pickRandom(arr, lastIndex) {
+        if (arr.length === 1) return 0;
+        let idx;
+        do { idx = Math.floor(Math.random() * arr.length); }
+        while (idx === lastIndex);
+        return idx;
+      }
+
+      function hideHint() {
+        if (!clickHint) return;
+        clickHint.classList.add("hidden");
+        setTimeout(function () {
+          if (clickHint.parentNode) clickHint.parentNode.removeChild(clickHint);
+        }, 400);
+      }
+
+      // ── Main click handler ───────────────────────────────────────────────────
+      let swapping = false;
+
+      function handleDogClick() {
+        hideHint();
+        playBark();
+
+        // Pick new fortune
+        const fi = pickRandom(fortunes, lastFortuneIndex);
+        lastFortuneIndex = fi;
+        speechText.textContent = fortunes[fi];
+        speechBubble.classList.add("visible");
+
+        // Pick new image (different from current)
+        const ii = pickRandom(IMAGES, lastImageIndex);
+        lastImageIndex = ii;
+
+        // Swap image with a quick fade
+        dogImage.classList.add("swap");
+        setTimeout(function () {
+          dogImage.src = IMAGES[ii];
+          dogImage.classList.remove("swap");
+        }, 200);
+      }
+
+      dogButton.addEventListener("click", handleDogClick);
+
+      // Show initial bubble on load
+      window.addEventListener("load", function () {
+        setTimeout(function () {
+          speechBubble.classList.add("visible");
+        }, 200);
+      });
+    })();
+  </script>
+</body>
+</html>
